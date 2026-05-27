@@ -1,0 +1,26 @@
+title: SSH Root Login
+id: b1c2d3e4-0003-0001-0001-000000000001
+status: experimental
+description: |
+  Detects successful root login over SSH. Root login should typically be disabled.
+  Corresponds to MITRE ATT&CK T1078.003 - Valid Accounts: Local Accounts.
+references:
+  - https://attack.mitre.org/techniques/T1078/003/
+author: Aryan Singh
+date: 2026/05/27
+tags:
+  - attack.defense_evasion
+  - attack.privilege_escalation
+  - attack.t1078.003
+logsource:
+  product: linux
+  service: sshd
+detection:
+  selection:
+    message|contains|all:
+      - 'Accepted'
+      - 'for root'
+  condition: selection
+falsepositives:
+  - Administrator logging in as root (if permitted by policy)
+level: high

@@ -1,0 +1,3 @@
+# Ignore heavy log files and databases
+logs/
+.DS_Store

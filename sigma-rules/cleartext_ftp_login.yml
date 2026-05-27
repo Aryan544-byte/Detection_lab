@@ -1,0 +1,25 @@
+title: Cleartext FTP Login Detected
+id: b1c2d3e4-0003-0002-0001-000000000007
+status: experimental
+description: |
+  Detects FTP authentication (USER/PASS) over an unencrypted network connection.
+  Corresponds to MITRE ATT&CK T1040 - Network Sniffing / Cleartext credentials.
+references:
+  - https://attack.mitre.org/techniques/T1040/
+author: Aryan Singh
+date: 2026/05/27
+tags:
+  - attack.credential_access
+  - attack.t1040
+logsource:
+  product: suricata
+  service: suricata
+detection:
+  selection:
+    app_proto: ftp
+    event_type: alert
+    alert.signature|contains: 'FTP'
+  condition: selection
+falsepositives:
+  - Legacy systems requiring cleartext FTP
+level: low

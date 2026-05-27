@@ -1,0 +1,28 @@
+title: HTTP Payload Download Attempt
+id: b1c2d3e4-0003-0002-0001-000000000009
+status: experimental
+description: |
+  Detects HTTP GET requests for common executable payload extensions (.sh, .elf, .bin).
+  Corresponds to MITRE ATT&CK T1105 - Ingress Tool Transfer.
+references:
+  - https://attack.mitre.org/techniques/T1105/
+author: Aryan Singh
+date: 2026/05/27
+tags:
+  - attack.command_and_control
+  - attack.t1105
+logsource:
+  product: suricata
+  service: http
+detection:
+  selection:
+    http.url|endswith:
+      - '.sh'
+      - '.elf'
+      - '.bin'
+      - '.ps1'
+      - '.exe'
+  condition: selection
+falsepositives:
+  - Legitimate software downloads
+level: medium

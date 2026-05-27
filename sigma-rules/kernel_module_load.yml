@@ -1,0 +1,27 @@
+title: Suspicious Kernel Module Load
+id: b1c2d3e4-0003-0001-0001-000000000004
+status: experimental
+description: |
+  Detects the loading of a new kernel module, which could indicate a rootkit or eBPF malware.
+  Corresponds to MITRE ATT&CK T1014 - Rootkit.
+references:
+  - https://attack.mitre.org/techniques/T1014/
+author: Aryan Singh
+date: 2026/05/27
+tags:
+  - attack.defense_evasion
+  - attack.t1014
+logsource:
+  product: linux
+  service: kernel
+detection:
+  selection:
+    message|contains|all:
+      - 'loading'
+      - 'module'
+  filter:
+    message|contains: 'vmw'  # Filter out vmware modules if needed
+  condition: selection and not filter
+falsepositives:
+  - Routine system updates installing new drivers
+level: medium

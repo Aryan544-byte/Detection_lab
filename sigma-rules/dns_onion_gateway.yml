@@ -1,0 +1,27 @@
+title: DNS Query to Tor2Web Gateway
+id: b1c2d3e4-0003-0002-0001-000000000008
+status: experimental
+description: |
+  Detects DNS resolution for known Tor2Web gateways (.onion.ws, .onion.ly), often used for C2 without a local Tor proxy.
+  Corresponds to MITRE ATT&CK T1090.003 - Proxy: Multi-hop Proxy.
+references:
+  - https://attack.mitre.org/techniques/T1090/003/
+author: Aryan Singh
+date: 2026/05/27
+tags:
+  - attack.command_and_control
+  - attack.t1090.003
+logsource:
+  product: suricata
+  service: dns
+detection:
+  selection:
+    dns.rrname|endswith:
+      - '.onion.ws'
+      - '.onion.ly'
+      - '.onion.pet'
+      - '.tor2web.org'
+  condition: selection
+falsepositives:
+  - Security analysts researching onion domains
+level: high

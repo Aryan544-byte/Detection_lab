@@ -1,0 +1,25 @@
+title: Interface Entered Promiscuous Mode
+id: b1c2d3e4-0003-0001-0001-000000000003
+status: experimental
+description: |
+  Detects when a network interface enters promiscuous mode, often indicating a network sniffer has been started.
+  Corresponds to MITRE ATT&CK T1040 - Network Sniffing.
+references:
+  - https://attack.mitre.org/techniques/T1040/
+author: Aryan Singh
+date: 2026/05/27
+tags:
+  - attack.credential_access
+  - attack.discovery
+  - attack.t1040
+logsource:
+  product: linux
+  service: kernel
+detection:
+  selection:
+    message|contains: 'entered promiscuous mode'
+  condition: selection
+falsepositives:
+  - Authorized packet capture by administrators (tcpdump/wireshark)
+  - Starting IDS/IPS systems (e.g., Suricata, Snort)
+level: medium

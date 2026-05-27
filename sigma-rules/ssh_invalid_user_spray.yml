@@ -1,0 +1,23 @@
+title: SSH Invalid User Spray
+id: b1c2d3e4-0003-0001-0001-000000000002
+status: experimental
+description: |
+  Detects multiple failed login attempts against non-existent users over SSH.
+  Corresponds to MITRE ATT&CK T1110.003 - Brute Force: Password Spraying.
+references:
+  - https://attack.mitre.org/techniques/T1110/003/
+author: Aryan Singh
+date: 2026/05/27
+tags:
+  - attack.credential_access
+  - attack.t1110.003
+logsource:
+  product: linux
+  service: sshd
+detection:
+  selection:
+    message|contains: 'Invalid user'
+  condition: selection
+falsepositives:
+  - Misconfigured automated scripts or vulnerability scanners
+level: medium

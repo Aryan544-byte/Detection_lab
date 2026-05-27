@@ -4,7 +4,7 @@ services:
     network_mode: host
     cap_add: [NET_ADMIN, SYS_NICE]
     volumes:
-      - ./suricata/rules:/etc/suricata/rules   # writable so entrypoint can chown
+      - ./suricata/rules:/etc/suricata/rules
       - ./logs:/var/log/suricata
     command: >
       -i eth0
@@ -37,15 +37,43 @@ services:
       - "6514:6514/tcp"
     restart: unless-stopped
 
-  misp:
-    image: coolacid/misp-docker:core-latest
-    ports:
-      - "443:443"
+  # ─── MISP dependencies ───────────────────────────────────────────
+  misp-db:
+    image: mysql:8.0
     environment:
+      - MYSQL_DATABASE=misp
+      - MYSQL_USER=misp
+      - MYSQL_PASSWORD=misp_password
+      - MYSQL_ROOT_PASSWORD=misp_root_password
+    volumes:
+      - misp-db-data:/var/lib/mysql
+    restart: unless-stopped
+
+  misp-redis:
+    image: redis:7-alpine
+    command: redis-server --requirepass redispassword
+    restart: unless-stopped
+
+  misp:
+    image: ghcr.io/misp/misp-docker/misp-core:latest
+    ports:
+      - "8080:80"
+      - "443:443"    # Direct 443 so redirect https://localhost/ works
+    environment:
+      - MYSQL_HOST=misp-db
+      - MYSQL_DATABASE=misp
+      - MYSQL_USER=misp
+      - MYSQL_PASSWORD=misp_password
+      - REDIS_HOST=misp-redis
       - MISP_ADMIN_EMAIL=admin@lab.local
       - MISP_ADMIN_PASSPHRASE=MispAdmin1!
-      - CRON_USER_ID=1000    # fix supervisord format string error
+      - MISP_BASEURL=https://localhost
+      - MISP_UUID=a7a5eb42-0000-4939-beef-000000000001
+    depends_on:
+      - misp-db
+      - misp-redis
     restart: unless-stopped
 
 volumes:
   splunk-data:
+  misp-db-data:
