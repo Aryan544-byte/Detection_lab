@@ -1,2 +1,0 @@
-05/27/2026-11:52:44.341118  [**] [1:9000002:1] DNS Query to Suspicious Domain [**] [Classification: Potentially Bad Traffic] [Priority: 2] {UDP} 192.168.64.128:50706 -> 192.168.64.2:53
-05/27/2026-11:59:18.068685  [**] [1:9000002:1] DNS Query to Suspicious Domain [**] [Classification: Potentially Bad Traffic] [Priority: 2] {UDP} 192.168.64.128:39959 -> 192.168.64.2:53
