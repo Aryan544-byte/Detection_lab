@@ -1,0 +1,46 @@
+version: '3.8'
+services:
+  suricata:
+    image: jasonish/suricata:latest
+    network_mode: host
+    cap_add: [NET_ADMIN, SYS_NICE]
+    volumes:
+      - ./suricata/rules:/etc/suricata/rules
+      - ./logs:/var/log/suricata
+    command: -i eth0 --init-errors-fatal
+    restart: unless-stopped
+
+  splunk:
+    image: splunk/splunk:latest
+    ports:
+      - "8000:8000"
+      - "9997:9997"
+    environment:
+      - SPLUNK_START_ARGS=--accept-license
+      - SPLUNK_PASSWORD=admin1234!
+    volumes:
+      - splunk-data:/opt/splunk/var
+      - ./logs:/mnt/logs
+    restart: unless-stopped
+
+  syslog-ng:
+    image: balabit/syslog-ng:latest
+    volumes:
+      - ./syslog-ng/syslog-ng.conf:/etc/syslog-ng/syslog-ng.conf
+      - ./logs:/var/log/syslog-ng
+    ports:
+      - "514:514/udp"
+      - "6514:6514/tcp"
+    restart: unless-stopped
+
+  misp:
+    image: coolacid/misp-docker:core-latest
+    ports:
+      - "443:443"
+    environment:
+      - MISP_ADMIN_EMAIL=admin@lab.local
+      - MISP_ADMIN_PASSPHRASE=MispAdmin1!
+    restart: unless-stopped
+
+volumes:
+  splunk-data:

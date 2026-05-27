@@ -1,0 +1,54 @@
+name: Sigma Rule Validation
+
+on:
+  push:
+    paths:
+      - 'sigma-rules/**'
+  pull_request:
+    paths:
+      - 'sigma-rules/**'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install sigma-cli and Splunk backend
+        run: |
+          pip install sigma-cli
+          sigma plugin install splunk
+
+      - name: Validate all Sigma rules
+        run: |
+          echo "=== Validating Sigma rules ==="
+          for rule in sigma-rules/*.yml; do
+            echo "Checking: $rule"
+            sigma check "$rule"
+          done
+          echo "All rules passed validation!"
+
+      - name: Compile rules to Splunk SPL
+        run: |
+          mkdir -p compiled
+          for rule in sigma-rules/*.yml; do
+            name=$(basename "$rule" .yml)
+            echo "Compiling: $rule → compiled/${name}.spl"
+            sigma convert -t splunk "$rule" > "compiled/${name}.spl" || true
+          done
+          cat compiled/*.spl > compiled/all_rules.spl
+          echo "=== Compiled SPL ==="
+          cat compiled/all_rules.spl
+
+      - name: Upload compiled SPL rules as artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: splunk-rules
+          path: compiled/all_rules.spl
+          retention-days: 30

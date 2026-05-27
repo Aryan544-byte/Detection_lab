@@ -1,0 +1,26 @@
+title: Cron Persistence Detected
+id: a1b2c3d4-0003-0003-0003-000000000003
+status: experimental
+description: |
+  Detects creation of new cron jobs via system cron log entries.
+  Attackers commonly use cron for persistence after initial access (MITRE T1053.003).
+references:
+  - https://attack.mitre.org/techniques/T1053/003/
+author: Aryan Singh
+date: 2024/01/01
+tags:
+  - attack.persistence
+  - attack.t1053.003
+logsource:
+  product: linux
+  service: cron
+detection:
+  selection:
+    message|contains|all:
+      - 'CRON'
+      - 'CMD'
+  condition: selection
+falsepositives:
+  - Legitimate system maintenance cron jobs
+  - Administrator-scheduled tasks
+level: medium
