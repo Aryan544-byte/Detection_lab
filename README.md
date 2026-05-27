@@ -20,7 +20,10 @@ docker compose up -d
 
 ### Accessing the Web Interfaces
 *   **Splunk:** `http://localhost:8000` (Credentials: `admin` / `admin1234!`)
+![Splunk Alerts Dashboard](images/splunk_alerts.png)
+
 *   **MISP:** `https://localhost`
+![MISP Threat Intelligence](images/misp_dashboard.png)
 
 ## 🛡️ Detection Capabilities (Sigma Rules)
 
