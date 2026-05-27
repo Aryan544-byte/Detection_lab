@@ -1,13 +1,16 @@
-version: '3.8'
 services:
   suricata:
     image: jasonish/suricata:latest
     network_mode: host
     cap_add: [NET_ADMIN, SYS_NICE]
     volumes:
-      - ./suricata/rules:/etc/suricata/rules
+      - ./suricata/rules:/etc/suricata/rules   # writable so entrypoint can chown
       - ./logs:/var/log/suricata
-    command: -i eth0 --init-errors-fatal
+    command: >
+      -i eth0
+      --init-errors-fatal
+      -S /etc/suricata/rules/local.rules
+      -l /var/log/suricata
     restart: unless-stopped
 
   splunk:
@@ -17,6 +20,7 @@ services:
       - "9997:9997"
     environment:
       - SPLUNK_START_ARGS=--accept-license
+      - SPLUNK_GENERAL_TERMS=--accept-sgt-current-at-splunk-com
       - SPLUNK_PASSWORD=admin1234!
     volumes:
       - splunk-data:/opt/splunk/var
@@ -26,7 +30,7 @@ services:
   syslog-ng:
     image: balabit/syslog-ng:latest
     volumes:
-      - ./syslog-ng/syslog-ng.conf:/etc/syslog-ng/syslog-ng.conf
+      - ./syslog-ng/syslog-ng.conf:/etc/syslog-ng/syslog-ng.conf:ro
       - ./logs:/var/log/syslog-ng
     ports:
       - "514:514/udp"
@@ -40,6 +44,7 @@ services:
     environment:
       - MISP_ADMIN_EMAIL=admin@lab.local
       - MISP_ADMIN_PASSPHRASE=MispAdmin1!
+      - CRON_USER_ID=1000    # fix supervisord format string error
     restart: unless-stopped
 
 volumes:
