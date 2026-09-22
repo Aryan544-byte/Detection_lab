@@ -4,7 +4,8 @@ message="*Failed password*"
 
 # Production Tuned SPL (Applied in Splunk to achieve 80% false-positive reduction)
 # Aggregates by source IP over a 5-minute tumbling window with a >= 5 attempt threshold
-index="syslog" message="*Failed password*"
-| rex field=message "Failed password for (?:invalid user )?(?<user>\S+) from (?<src_ip>\d+\.\d+\.\d+\.\d+)"
+index="syslog" "Failed password"
+| rex "Failed password for (?:invalid user )?(?<user>\S+) from (?<src_ip>\d+\.\d+\.\d+\.\d+)"
+| fillnull value="unknown_source" src_ip
 | stats count min(_time) as first_seen max(_time) as last_seen values(user) as targeted_users by src_ip
 | where count >= 5

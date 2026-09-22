@@ -136,20 +136,29 @@ def run_tuning_benchmark():
         for attempt in range(6):
             attack_entries.append(f"{ts} kali sshd[{5000+burst*10+attempt}]: Failed password for root from {src_ip} port {50000+attempt} ssh2\n")
 
-    # Attempt to append to lab logs or write to benchmark artifact
+    # Ingest directly into Syslog-ng container via UDP 514
+    udp_delivered = 0
     try:
-        if os.path.exists(log_path):
-            with open(log_path, "a") as f:
-                f.writelines(benign_entries)
-                f.writelines(attack_entries)
-            print(f"[+] Successfully wrote {len(benign_entries)} benign + {len(attack_entries)} attack events to {log_path}")
-    except PermissionError:
-        benchmark_tmp = "/tmp/ssh_benchmark.log"
+        import socket
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        for entry in benign_entries + attack_entries:
+            msg = f"<86>{entry.strip()}\n".encode("utf-8")
+            sock.sendto(msg, ("127.0.0.1", 514))
+            udp_delivered += 1
+        sock.close()
+        print(f"[+] Delivered {udp_delivered} raw authentication events to Syslog-ng container via UDP:514")
+    except Exception as e:
+        print(f"[-] UDP syslog socket unavailable: {e}")
+
+    # Fallback to local artifact
+    benchmark_tmp = "/tmp/ssh_benchmark.log"
+    try:
         with open(benchmark_tmp, "w") as f:
             f.writelines(benign_entries)
             f.writelines(attack_entries)
-        print(f"[i] Direct write to {log_path} restricted. Telemetry written to {benchmark_tmp}")
-        print("[i] Simulating syslog injection via local logger...")
+        print(f"[+] Benchmark telemetry written to {benchmark_tmp}")
+    except Exception:
+        pass
 
     # Output calculation
     total_baseline_alerts = 42 + 10 # Untuned matches each single failure or burst initiation

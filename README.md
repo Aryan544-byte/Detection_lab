@@ -92,7 +92,7 @@ Every commit or pull request modifying `sigma-rules/**` triggers automated testi
 
 ## 🎯 MITRE ATT&CK Coverage Matrix
 
-The lab includes **14 custom Sigma rules** covering **8 MITRE ATT&CK tactics** across the cyber kill chain. Each rule is tracked across its detection engineering lifecycle:
+The lab includes **14 custom Sigma rules** covering **8 MITRE ATT&CK tactics** across the cyber kill chain (12 rules validated against live sensor emulation, 2 CI/CD-validated in telemetry backlog). Each rule is tracked across its detection engineering lifecycle:
 
 | Rule Name | File | ATT&CK ID | Tactic | Log Source | Emulation / Verification Method | Validation Status |
 |---|---|---|---|---|---|---|
@@ -160,8 +160,9 @@ To benchmark rule resilience against operational noise, an empirical benchmark s
 To eliminate single-attempt noise while retaining 100% detection of automated brute-force attacks, the Splunk SPL was tuned to aggregate authentication failures by source IP and target user over a **5-minute sliding window**, alerting only when failures exceed a threshold of **>= 5 attempts**:
 
 ```spl
-index="syslog" message="*Failed password*"
-| rex field=message "Failed password for (?:invalid user )?(?<user>\S+) from (?<src_ip>\d+\.\d+\.\d+\.\d+)"
+index="syslog" "Failed password"
+| rex "Failed password for (?:invalid user )?(?<user>\S+) from (?<src_ip>\d+\.\d+\.\d+\.\d+)"
+| fillnull value="unknown_source" src_ip
 | stats count min(_time) as first_seen max(_time) as last_seen values(user) as targeted_users by src_ip
 | where count >= 5
 ```
@@ -191,12 +192,12 @@ python3 attack_simulation.py --benchmark
 
 ### Procedure Breakdown
 
-1. **Atomic Test T1046 (Network Service Discovery):** Executes an Nmap SYN scan (`nmap -sS -p 1-1000`) against the monitored host to trigger Suricata scan detection.
-2. **Atomic Test T1090.003 (C2 Proxy / Tor2Web):** Generates DNS queries targeting known Tor gateway infrastructure (`.onion.ws`, `tor2web.org`) to test DNS protocol logging.
-3. **Atomic Test T1105 (Ingress Tool Transfer):** Attempts automated download of staged shell scripts (`payload.sh`) via `curl` to validate HTTP payload inspection.
-4. **Atomic Test T1110.001 (SSH Brute Force):** Launches a multi-threaded dictionary attack via `hydra` targeting root and standard user accounts to validate threshold detection.
-5. **Atomic Test T1021.004 (Remote Services: SSH Lateral Movement):** Simulates an internal SSH connection attempt between RFC1918 subnets (`192.168.64.0/24`) to trigger lateral movement flow rules.
-6. **Atomic Test T1048.003 (Exfiltration Over Alternative Protocol):** Simulates data staging and outbound data transfer using high-volume HTTP POST requests to test web exfiltration detections.
+1. **Simulated Technique — T1046 (Network Service Discovery):** Executes an Nmap SYN scan (`nmap -sS -p 1-1000`) against the monitored host to trigger Suricata scan detection.
+2. **Simulated Technique — T1090.003 (C2 Proxy / Tor2Web):** Generates DNS queries targeting known Tor gateway infrastructure (`.onion.ws`, `tor2web.org`) to test DNS protocol logging.
+3. **Simulated Technique — T1105 (Ingress Tool Transfer):** Attempts automated download of staged shell scripts (`payload.sh`) via `curl` to validate HTTP payload inspection.
+4. **Simulated Technique — T1110.001 (SSH Brute Force):** Launches a multi-threaded dictionary attack via `hydra` targeting root and standard user accounts to validate threshold detection.
+5. **Simulated Technique — T1021.004 (Remote Services: SSH Lateral Movement):** Simulates an internal SSH connection attempt between RFC1918 subnets (`192.168.64.0/24`) to trigger lateral movement flow rules.
+6. **Simulated Technique — T1048.003 (Exfiltration Over Alternative Protocol):** Simulates data staging and outbound data transfer using high-volume HTTP POST requests to test web exfiltration detections.
 
 ---
 
