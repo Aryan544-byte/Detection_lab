@@ -92,24 +92,29 @@ Every commit or pull request modifying `sigma-rules/**` triggers automated testi
 
 ## 🎯 MITRE ATT&CK Coverage Matrix
 
-The lab includes **14 custom Sigma rules** covering **8 MITRE ATT&CK tactics** across the cyber kill chain. Each rule has been validated against live adversary emulation simulations:
+The lab includes **14 custom Sigma rules** covering **8 MITRE ATT&CK tactics** across the cyber kill chain. Each rule is tracked across its detection engineering lifecycle:
 
-| Rule Name | File | ATT&CK ID | Tactic | Log Source | Emulation / Simulation | Detection Result |
+| Rule Name | File | ATT&CK ID | Tactic | Log Source | Emulation / Verification Method | Validation Status |
 |---|---|---|---|---|---|---|
-| **Port Scan Detected** | [`port_scan.yml`](sigma-rules/port_scan.yml) | T1046 | Discovery | Suricata (`eve.json`) | Nmap SYN scan (`nmap -sS -p 1-1000`) | **Fired (True Positive)** |
-| **DNS Onion Gateway** | [`dns_onion_gateway.yml`](sigma-rules/dns_onion_gateway.yml) | T1090.003 | Command & Control | Suricata (DNS) | Dig query to `.onion.ws` / Tor2Web | **Fired (True Positive)** |
-| **Payload Download** | [`http_payload_download.yml`](sigma-rules/http_payload_download.yml) | T1105 | Command & Control | Suricata (HTTP) | Curl `.sh`/`.elf` payload download | **Fired (True Positive)** |
-| **Reverse Shell Port** | [`reverse_shell_port.yml`](sigma-rules/reverse_shell_port.yml) | T1571 / T1059.004 | Command & Control | Suricata (Flow) | Outbound netcat connection to port 4444/9999 | **Fired (True Positive)** |
-| **Suspicious User Agent** | [`suspicious_user_agent.yml`](sigma-rules/suspicious_user_agent.yml) | T1071.001 | Command & Control | Suricata (HTTP) | Automated CLI agent (`curl/`, `python-requests/`) | **Fired (True Positive)** |
-| **Cleartext FTP Auth** | [`cleartext_ftp_login.yml`](sigma-rules/cleartext_ftp_login.yml) | T1040 | Credential Access | Suricata (FTP) | Unencrypted FTP login sequence | **Fired (True Positive)** |
-| **SSH Brute Force** | [`ssh_bruteforce.yml`](sigma-rules/ssh_bruteforce.yml) | T1110.001 | Credential Access | Syslog-ng (`ssh.log`) | Hydra password burst (Atomic T1110.001) | **Fired (Tuned: 80% FP Reduction)** |
-| **SSH User Spray** | [`ssh_invalid_user_spray.yml`](sigma-rules/ssh_invalid_user_spray.yml) | T1110.003 | Credential Access | Syslog-ng (`ssh.log`) | Hydra dictionary attack with non-existent users | **Fired (True Positive)** |
-| **SSH Root Login** | [`ssh_root_login.yml`](sigma-rules/ssh_root_login.yml) | T1078.003 | Initial Access | Syslog-ng (`ssh.log`) | Direct privileged root login over SSH | **Fired (True Positive)** |
-| **Cron Persistence** | [`cron_persistence.yml`](sigma-rules/cron_persistence.yml) | T1053.003 | Persistence | Syslog-ng (`system.log`) | Creation of scheduled cron task (Atomic T1053.003) | **Fired (True Positive)** |
-| **Kernel Module Load** | [`kernel_module_load.yml`](sigma-rules/kernel_module_load.yml) | T1547.006 / T1014 | Persistence / Defense Evasion | Syslog-ng (`system.log`) | `insmod`/`modprobe` module load (Atomic T1547.006) | **Fired (True Positive)** |
-| **Promiscuous Mode** | [`kernel_promiscuous_mode.yml`](sigma-rules/kernel_promiscuous_mode.yml) | T1040 | Credential Access / Discovery | Syslog-ng (`system.log`) | Network sniffer started (`ip link set eth0 promisc on`) | **Fired (True Positive)** |
-| **Internal SSH Pivot** | [`internal_ssh_lateral_movement.yml`](sigma-rules/internal_ssh_lateral_movement.yml) | T1021.004 | Lateral Movement | Suricata (Flow) | SSH connection between internal RFC1918 subnets | **Fired (True Positive)** |
-| **Data Exfiltration** | [`data_exfiltration_large_transfer.yml`](sigma-rules/data_exfiltration_large_transfer.yml) | T1048.003 / T1567 | Exfiltration | Suricata (HTTP) | Large POST payload staging/upload to external endpoint | **Fired (True Positive)** |
+| **Port Scan Detected** | [`port_scan.yml`](sigma-rules/port_scan.yml) | T1046 | Discovery | Suricata (`eve.json`) | Automated Sim (`nmap -sS`) | **Fired (True Positive)** |
+| **DNS Onion Gateway** | [`dns_onion_gateway.yml`](sigma-rules/dns_onion_gateway.yml) | T1090.003 | Command & Control | Suricata (DNS) | Automated Sim (`dig *.onion.ws`) | **Fired (True Positive)** |
+| **Payload Download** | [`http_payload_download.yml`](sigma-rules/http_payload_download.yml) | T1105 | Command & Control | Suricata (HTTP) | Automated Sim (`curl payload.sh`) | **Fired (True Positive)** |
+| **Reverse Shell Port** | [`reverse_shell_port.yml`](sigma-rules/reverse_shell_port.yml) | T1571 / T1059.004 | Command & Control | Suricata (Flow) | Manual Flow Sim (Netcat listener) | **Fired (True Positive)** |
+| **Suspicious User Agent** | [`suspicious_user_agent.yml`](sigma-rules/suspicious_user_agent.yml) | T1071.001 | Command & Control | Suricata (HTTP) | Automated Sim (CLI agent header) | **Fired (True Positive)** |
+| **Cleartext FTP Auth** | [`cleartext_ftp_login.yml`](sigma-rules/cleartext_ftp_login.yml) | T1040 | Credential Access | Suricata (FTP) | CI/CD Validated & SPL Compiled | *Pending Flow Emulation* |
+| **SSH Brute Force** | [`ssh_bruteforce.yml`](sigma-rules/ssh_bruteforce.yml) | T1110.001 | Credential Access | Syslog-ng (`ssh.log`) | Hydra Burst (Tuned: 5m window) | **Fired (Tuned: 80.8% FP Cut)** |
+| **SSH User Spray** | [`ssh_invalid_user_spray.yml`](sigma-rules/ssh_invalid_user_spray.yml) | T1110.003 | Credential Access | Syslog-ng (`ssh.log`) | Automated Sim (Hydra user spray) | **Fired (True Positive)** |
+| **SSH Root Login** | [`ssh_root_login.yml`](sigma-rules/ssh_root_login.yml) | T1078.003 | Initial Access | Syslog-ng (`ssh.log`) | Manual Host Sim (Root login attempt) | **Fired (True Positive)** |
+| **Cron Persistence** | [`cron_persistence.yml`](sigma-rules/cron_persistence.yml) | T1053.003 | Persistence | Syslog-ng (`system.log`) | Manual Host Sim (Crontab edit) | **Fired (True Positive)** |
+| **Kernel Module Load** | [`kernel_module_load.yml`](sigma-rules/kernel_module_load.yml) | T1547.006 / T1014 | Persistence / Defense Evasion | Syslog-ng (`system.log`) | Manual Host Sim (`modprobe / insmod`) | **Fired (True Positive)** |
+| **Promiscuous Mode** | [`kernel_promiscuous_mode.yml`](sigma-rules/kernel_promiscuous_mode.yml) | T1040 | Credential Access / Discovery | Syslog-ng (`system.log`) | CI/CD Validated & SPL Compiled | *Telemetry Backlog* |
+| **Internal SSH Pivot** | [`internal_ssh_lateral_movement.yml`](sigma-rules/internal_ssh_lateral_movement.yml) | T1021.004 | Lateral Movement | Suricata (Flow) | Automated Sim (RFC1918 internal SSH) | **Fired (True Positive)** |
+| **Data Exfiltration** | [`data_exfiltration_large_transfer.yml`](sigma-rules/data_exfiltration_large_transfer.yml) | T1048.003 / T1567 | Exfiltration | Suricata (HTTP) | Automated Sim (HTTP POST staging) | **Fired (True Positive)** |
+
+> **Detection Lifecycle Note:** 
+> *   **Automated Sim:** Telemetry generated dynamically via [`attack_simulation.py`](attack_simulation.py).
+> *   **Tuned:** Rule required empirical noise analysis to prevent single-event alert fatigue.
+> *   **CI/CD Validated:** Syntactically verified and converted to SPL via GitHub Actions pipeline; live sensor emulation queued in engineering backlog.
 
 ---
 
@@ -133,7 +138,7 @@ When mapping detection rules to MITRE ATT&CK, detection engineers must balance t
 
 ## 📉 Tuning Case Study: 80% False-Positive Reduction
 
-A common pitfall in detection engineering is writing detection rules that trigger on single failed events, generating alert fatigue. In this lab, [`ssh_bruteforce.yml`](sigma-rules/ssh_bruteforce.yml) was subjected to empirical testing and tuning against Atomic Red Team simulations.
+A common pitfall in detection engineering is writing detection rules that trigger on single failed events, generating alert fatigue. In this lab, [`ssh_bruteforce.yml`](sigma-rules/ssh_bruteforce.yml) was subjected to empirical testing and tuning against adversarial simulations.
 
 ### The Baseline Problem (Untuned Rule)
 The initial rule matched any single authentication failure:
@@ -145,9 +150,9 @@ detection:
 ```
 *Compiled SPL:* `message="*Failed password*"`
 
-During a 24-hour test monitoring period with standard administrative activity and background noise:
-- Legitimate users mistyped passwords: **42 events** (each triggering a false-positive High-severity alert).
-- Adversary brute-force simulation (Hydra): **10 attack bursts** (True Positives).
+To benchmark rule resilience against operational noise, an empirical benchmark suite was run via `attack_simulation.py --benchmark`. The benchmark generated:
+- Benign user typo noise: **42 events** (isolated single authentication failures from internal users and services).
+- Adversary brute-force simulation (Hydra T1110.001): **10 attack bursts** (True Positives, rapid repeated attempts).
 - **Total Alerts Generated:** **52 alerts**
 - **False-Positive Rate:** **80.8%**
 
@@ -172,13 +177,16 @@ index="syslog" message="*Failed password*"
 
 ---
 
-## ⚔️ Adversary Emulation & Atomic Red Team Testing
+## ⚔️ Adversary Emulation & Simulation Suite
 
-The lab includes an automated adversary emulation script, [`attack_simulation.py`](attack_simulation.py), designed to generate realistic attack telemetry across all monitored layers. The script directly implements test procedures aligned with the [Atomic Red Team](https://github.com/redcanaryco/atomic-red-team) framework:
+The lab includes an automated simulation script, [`attack_simulation.py`](attack_simulation.py), designed to generate realistic attack telemetry across all monitored layers. The script implements procedures modeled on [Atomic Red Team](https://github.com/redcanaryco/atomic-red-team) specifications:
 
 ```bash
-# Execute the full attack simulation suite
+# Execute the full attack simulation suite across all tactics
 python3 attack_simulation.py
+
+# Reproduce the empirical false-positive tuning benchmark live
+python3 attack_simulation.py --benchmark
 ```
 
 ### Procedure Breakdown
