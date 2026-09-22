@@ -69,7 +69,12 @@ docker compose up -d
 > **Lab Environment Only — Change Default Credentials:**
 > The default credentials specified above are provided strictly for local development and demonstration in an isolated sandbox. In any non-isolated, shared, or production environment, immediately change all default passwords, restrict host port bindings, and enable Multi-Factor Authentication (MFA).
 
+### 🖥️ Security Operations & Threat Intelligence Dashboards
+
+#### Splunk Enterprise — Detection Lab Overview & Incident Triage
 ![Splunk Alerts Dashboard](images/splunk_alerts.png)
+
+#### MISP Platform — Threat Intelligence Repository & IoC Enrichment
 ![MISP Threat Intelligence](images/misp_dashboard.png)
 
 ---
