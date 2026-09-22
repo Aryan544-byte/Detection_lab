@@ -1,0 +1,30 @@
+title: Internal SSH Lateral Movement
+id: b1c2d3e4-0004-0001-0001-000000000001
+status: experimental
+description: |
+  Detects SSH connection attempts originating from internal private network subnets destined for another internal host, indicating lateral movement pivoting (MITRE ATT&CK T1021.004).
+references:
+  - https://attack.mitre.org/techniques/T1021/004/
+author: Aryan Singh
+date: 2026/05/27
+tags:
+  - attack.lateral-movement
+  - attack.t1021.004
+logsource:
+  product: suricata
+  service: flow
+detection:
+  selection:
+    dest_port: 22
+    src_ip|cidr:
+      - '10.0.0.0/8'
+      - '172.16.0.0/12'
+      - '192.168.0.0/16'
+    dest_ip|cidr:
+      - '10.0.0.0/8'
+      - '172.16.0.0/12'
+      - '192.168.0.0/16'
+  condition: selection
+falsepositives:
+  - Legitimate internal administration from jump boxes or bastion hosts
+level: medium

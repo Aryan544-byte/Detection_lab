@@ -1,0 +1,1 @@
+app_proto="ftp" event_type="alert" alert.signature="*FTP*"

@@ -9,8 +9,8 @@ references:
 author: Aryan Singh
 date: 2026/05/27
 tags:
-  - attack.defense_evasion
-  - attack.privilege_escalation
+  - attack.initial-access
+  - attack.privilege-escalation
   - attack.t1078.003
 logsource:
   product: linux

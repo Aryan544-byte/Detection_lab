@@ -1,14 +1,18 @@
-title: Connection to Common Reverse Shell Port
+title: Outbound Connection to Non-Standard Reverse Shell Port
 id: b1c2d3e4-0003-0002-0001-000000000006
 status: experimental
 description: |
-  Detects network connections to common ports used for reverse shells.
-  Corresponds to MITRE ATT&CK T1059.004 - Command and Scripting Interpreter: Unix Shell.
+  Detects outbound network connections to common non-standard ports typically utilized for reverse shell listeners.
+  Primary mapping: MITRE ATT&CK T1571 (Non-Standard Port - Command and Control).
+  Secondary context: Associated with MITRE ATT&CK T1059.004 (Unix Shell execution callbacks).
 references:
+  - https://attack.mitre.org/techniques/T1571/
   - https://attack.mitre.org/techniques/T1059/004/
 author: Aryan Singh
 date: 2026/05/27
 tags:
+  - attack.command-and-control
+  - attack.t1571
   - attack.execution
   - attack.t1059.004
 logsource:

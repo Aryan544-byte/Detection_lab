@@ -2,14 +2,18 @@ title: Suspicious Kernel Module Load
 id: b1c2d3e4-0003-0001-0001-000000000004
 status: experimental
 description: |
-  Detects the loading of a new kernel module, which could indicate a rootkit or eBPF malware.
-  Corresponds to MITRE ATT&CK T1014 - Rootkit.
+  Detects the loading of a new Linux kernel module (LKM), which attackers use for kernel-level persistence or rootkit installation.
+  Primary mapping: MITRE ATT&CK T1547.006 (Kernel Modules and Extensions - Persistence / Privilege Escalation).
+  Secondary context: Associated with MITRE ATT&CK T1014 (Rootkit - Defense Evasion).
 references:
+  - https://attack.mitre.org/techniques/T1547/006/
   - https://attack.mitre.org/techniques/T1014/
 author: Aryan Singh
 date: 2026/05/27
 tags:
-  - attack.defense_evasion
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1547.006
   - attack.t1014
 logsource:
   product: linux

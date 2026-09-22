@@ -9,7 +9,7 @@ references:
 author: Aryan Singh
 date: 2026/05/27
 tags:
-  - attack.credential_access
+  - attack.credential-access
   - attack.t1040
 logsource:
   product: suricata

@@ -1,0 +1,1 @@
+dns.rrname IN ("*.onion.ws", "*.onion.ly", "*.onion.pet", "*.tor2web.org")

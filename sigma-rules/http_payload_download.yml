@@ -9,7 +9,7 @@ references:
 author: Aryan Singh
 date: 2026/05/27
 tags:
-  - attack.command_and_control
+  - attack.command-and-control
   - attack.t1105
 logsource:
   product: suricata

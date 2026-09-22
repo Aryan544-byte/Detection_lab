@@ -1,0 +1,31 @@
+title: Data Exfiltration via Suspicious HTTP Upload
+id: b1c2d3e4-0004-0002-0001-000000000002
+status: experimental
+description: |
+  Detects suspicious HTTP POST or PUT uploads to external endpoints, indicating potential data staging or exfiltration over web protocols (MITRE ATT&CK T1048.003 / T1567).
+references:
+  - https://attack.mitre.org/techniques/T1048/003/
+  - https://attack.mitre.org/techniques/T1567/
+author: Aryan Singh
+date: 2026/05/27
+tags:
+  - attack.exfiltration
+  - attack.t1048.003
+  - attack.t1567
+logsource:
+  product: suricata
+  service: http
+detection:
+  selection:
+    http.http_method:
+      - 'POST'
+      - 'PUT'
+    http.url|contains:
+      - 'upload'
+      - 'exfil'
+      - 'staging'
+      - 'transfer'
+  condition: selection
+falsepositives:
+  - Legitimate file uploads to authorized web portals or cloud storage
+level: high

@@ -1,0 +1,1 @@
+http.http_method IN ("POST", "PUT") http.url IN ("*upload*", "*exfil*", "*staging*", "*transfer*")

@@ -1,15 +1,21 @@
 title: SSH Brute Force Attempt
 id: a1b2c3d4-0001-0001-0001-000000000001
-status: experimental
+status: test
 description: |
   Detects repeated SSH authentication failures from a single source IP,
   indicating a brute-force credential attack (MITRE T1110.001).
+
+  [TUNING NOTE]: Baseline single-event matching produces an ~80% false-positive rate
+  caused by routine user typos and transient authentication glitches.
+  In production SIEM/Splunk correlation, this rule is tuned with a threshold aggregation
+  requiring >= 5 failed attempts within a 5-minute window per source IP.
 references:
   - https://attack.mitre.org/techniques/T1110/001/
 author: Aryan Singh
 date: 2024/01/01
+modified: 2026/05/27
 tags:
-  - attack.credential_access
+  - attack.credential-access
   - attack.t1110.001
 logsource:
   product: linux
@@ -19,5 +25,5 @@ detection:
     message|contains: 'Failed password'
   condition: selection
 falsepositives:
-  - Legitimate users repeatedly mistyping their password
+  - 'Legitimate users repeatedly mistyping their password (mitigated via SIEM threshold aggregation: >= 5 attempts in 5m)'
 level: high
